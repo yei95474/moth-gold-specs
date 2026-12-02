@@ -351,11 +351,11 @@ CREATE INDEX IF NOT EXISTS idx_note_workspace ON note (workspace_uuid);
 
 ---
 
-## 10. Schema file versioning (`db-schema/`)
+## 10. Schema file versioning (`Design/db-schema/`)
 
-`moth-gold-specs/db-schema/` holds one SQL file per published state of the server schema. The
+`moth-gold-specs/Design/db-schema/` holds one SQL file per published state of the server schema. The
 version in the filename is a **schema-document version**, not an application release tag (those
-use `git-guidelines.md`). The baseline is `v1.0.0.sql`.
+use `Deployment/git-guidelines.md`). The baseline is `v1.0.0.sql`.
 
 | Change | Who makes it | Version bump | Example |
 | --- | --- | --- | --- |

@@ -2,11 +2,11 @@
 
 **Purpose:** Define the expected data-layer conventions and migration discipline for the Moth Gold ecosystem.
 
-**Confidence note:** verified against the empty application repositories on 2026-11-12; baseline schema added 2026-11-19 (`db-schema/v1.0.0.sql`). The code wins (see 16).
+**Confidence note:** verified against the empty application repositories on 2026-11-12; baseline schema added 2026-11-19 (`Design/db-schema/v1.0.0.sql`). The code wins (see 16).
 
 ## Current verified state
 
-The MVP baseline is checked in at `moth-gold-specs/db-schema/v1.0.0.sql`, with the design rationale in `moth-gold-specs/db-design-choices.md`. The application repos are still empty, so runtime access patterns remain unverified.
+The MVP baseline is checked in at `moth-gold-specs/Design/db-schema/v1.0.0.sql`, with the design rationale in `moth-gold-specs/db-design-choices.md`. The application repos are still empty, so runtime access patterns remain unverified.
 
 | Area | Tables in v1.0.0 |
 |---|---|
@@ -38,4 +38,4 @@ The MVP baseline is checked in at `moth-gold-specs/db-schema/v1.0.0.sql`, with t
 - Applying destructive deletes without a retention review
 - Changing identity semantics in place
 
-Schema files are additive and idempotent; read the header of `db-schema/v1.0.0.sql` before changing any table.
+Schema files are additive and idempotent; read the header of `Design/db-schema/v1.0.0.sql` before changing any table.

@@ -33,7 +33,7 @@ At the time of this bootstrap, none of the application repositories contain chec
 ## Changelog
 
 ### 2026-11-12
-- Bootstrapped the `moth-gold-specs/skills` folder with empty-repo placeholders.
+- Bootstrapped the `moth-gold-specs/Development/skills` folder with empty-repo placeholders.
 - Documented the current verified state: no tracked application code is present yet.
 - Added the required `NN_TOPIC.md` scaffold set for future project knowledge.
 

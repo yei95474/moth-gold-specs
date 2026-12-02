@@ -30,6 +30,6 @@ There is no source code to lint or format yet. This is a placeholder standard th
 
 ## Commit conventions
 
-Follow the commit message standard in `moth-gold-specs/git-guidelines.md` once the project becomes active. Keep scope names aligned with product and subsystem names rather than generic labels.
+Follow the commit message standard in `moth-gold-specs/Deployment/git-guidelines.md` once the project becomes active. Keep scope names aligned with product and subsystem names rather than generic labels.
 
 This document should be updated in the first code change that introduces a real language/tooling baseline.
