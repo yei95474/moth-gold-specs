@@ -11,7 +11,7 @@ The API returns a data/feedback envelope for every outcome.
 | GET /api/requests | Verified contributor. Lists open, unexpired requests and accepts the same search and paging parameters as offers. |
 | POST /api/offers/batch | Verified contributor with current policy acceptance. Accepts `items` containing UUID, category, kind, title, description, and optional price information. |
 | POST /api/requests/batch | Verified contributor with current policy acceptance. Accepts `items` containing UUID, category, title, and description. |
-| GET /api/policies/<type> | API implementation pending production grant and proxy activation. Accepts `privacy_notice`, `community_rules`, `terms`, or `support_contact`. Returns the most recently published, currently effective policy of that type. An absent policy returns MG-404. |
+| GET /api/policies/<type> | Public through the proxy. Accepts `privacy_notice`, `community_rules`, `terms`, or `support_contact`. Returns the most recently published, currently effective policy of that type. An absent policy returns MG-404. Production has no currently effective published database policies. The existing public web policy pages are served separately. |
 
 ## Synchronization
 
