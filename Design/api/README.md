@@ -21,20 +21,30 @@ consent, offer, policy_acceptance, request, and request_reply. The owner scope a
 optional timezone-qualified change timestamp apply before counting and paging.
 Pages include `total` and `hasMore` and are ordered by `updated_at`, `uuid`. The
 page size is capped at 100 and the maximum offset is 5,000. The web proxy currently
-allows GET for offer and request. Production verification of signed requests
-requires a configured test identity and the corresponding read privileges.
+allows GET and POST for offer and request. Production verification used a
+synthetic contributor whose listings and session were retired after the test.
 
-POST /api/sync/<table> accepts {"items": [...]} with 1-100 rows. Rows are
-identified by uuid; id and actor fields are server-controlled. Unknown
-columns are rejected. A row older than the stored updated_at is returned in
-older. A row whose registered parent is absent is returned in orphans and does
-not fail the batch. Newer rows are merged idempotently; archived_at is a
-soft-delete tombstone.
+POST /api/sync/offer and POST /api/sync/request accept `{"items": [...]}`
+with 1–100 changes from a verified contributor. The change must name an
+existing owned UUID, a timezone-qualified `updated_at` and an `action`.
+An active, unexpired offer accepts `edit` with `title`, `description`, or
+both. An active offer or open request accepts `close` with no client-managed
+listing fields. The server stamps the closure and changes the status.
+Unknown UUIDs and other owners' UUIDs receive the same denial.
+
+Generic sync cannot publish listings, edit request text, reassign owners,
+renew expiry, remove or restore listings, or set moderation metadata and
+archive tombstones. Publication still uses the dedicated batch endpoints.
+Earlier or equal versions go in `older`. Missing registered listing parents
+go in `orphans`. A change that became ineligible during the database update
+goes in `conflicts` and should be pulled again. Other tables reject generic
+contributor sync writes. The production proxy allows sync POST for offer and
+request only.
 
 GET /api/sync/full is restricted to system administrators and currently returns
 one page per administrative table. Marketplace and private participant data
-require explicit recovery access rules. Generic sync writes and admin full sync
-are outside the web proxy allow-list.
+require explicit recovery access rules. Admin full sync is outside the web
+proxy allow-list.
 
 ## Operation codes
 
@@ -48,7 +58,7 @@ are outside the web proxy allow-list.
 | MG-500 | Unexpected server failure |
 | MG-502 | Back-end unavailable |
 | MG-600 | Sync completed |
-| MG-601 | Sync completed with orphan rows |
+| MG-601 | Sync completed with orphan rows or conflicts |
 | MG-602 | Unknown sync table |
 
 ## Access

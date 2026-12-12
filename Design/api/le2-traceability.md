@@ -12,7 +12,7 @@ and the `v1.0.1.sql` forward migration.
 | Inbox, exchanges, reviews | The schema records conversations, messages, exchanges, two confirmations and reviews. | Feature endpoints, participant read scope, and atomic completion/cancellation for goods offers. |
 | Safety and platform operations | The schema records reports, moderation actions, blocks, role assignments, deletion requests and backups. | Feature endpoints and transactional side effects, delegated staff visibility, support ownership and retention decisions, and a test restore procedure. |
 | Scoped pull, count, and paging | Owner scope and `since` apply before both the exact count and page query. A live request without a bearer receives MG-401. Fixture tests exercise a signed contributor. | Signed production read tests, participant/join-based read scopes, and positive live tests for records outside the owner-scoped tables. |
-| Sync push | Existing batch size and UUID checks, orphan reporting and stale-write handling have fixture coverage. A stale write targeting someone else's row now receives MG-403 without a stored row in the response. | Database-side last-write-wins for concurrent writes, write-specific column contracts, relationship validation and verification of request-time bounds. The web proxy does not expose generic sync push. |
+| Sync push | Production listing sync restricts offers to title/description edits or owner closure and requests to owner closure. The database checks account eligibility, ownership, listing state, parents, and version. A synthetic contributor verified both write routes through the live proxy. Older rows, orphans, and concurrent state conflicts are reported separately. | A normal contributor sign-in flow, participant-scoped write contracts, and other feature lifecycle operations. |
 | Admin full sync | The API checks the system-administrator role and currently returns pages for administrative tables. | Define and implement recovery access and pagination for other tables. Full sync remains outside the web proxy allow-list. |
 
 ## Database and code drift
@@ -20,5 +20,7 @@ and the `v1.0.1.sql` forward migration.
 The production Flask role received column-level access for health and guest offer
 search during LT8. LE2 migration `v1.0.1.sql` adds the eight columns needed for
 policy reads. Neither migration introduces anonymous access or disables RLS.
-The production grants do not yet cover a complete signed-in sync or write flow.
-The forward migration is a grant patch. The full baseline remains `v1.0.0.sql`.
+Production has `v1.0.2.sql` for listing version protection and
+`v1.0.3.sql` for the restricted update function. `v1.0.4.sql` records the
+column privileges used in the production rollout. The full baseline remains
+`v1.0.0.sql`.
