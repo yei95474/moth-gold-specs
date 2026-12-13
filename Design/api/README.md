@@ -8,6 +8,8 @@ The API returns a data/feedback envelope for every outcome.
 | --- | --- |
 | GET /api/health | Public through the proxy. Performs a lightweight database read. |
 | GET /api/auth/contributor | Requires a valid Google OAuth session from the configured Supabase Auth project and a linked, active, verified marketplace contributor. Returns `{"status":"ready"}` within the response envelope. |
+| GET /api/categories | Public through the proxy. Lists unarchived category UUIDs, names, active flags, and display ranks. Inactive categories remain filterable for existing listings. |
+| GET /api/offers/<uuid> | Public through the proxy. Returns one offer using guest visibility rules, or 404 if unavailable. |
 | GET /api/offers | Public through the proxy. Searches active, unexpired offers from active accounts and areas. Accepts `q`, `categoryUuid`, `page`, and `pageSize`. |
 | GET /api/requests | Verified contributor. Lists open, unexpired requests and accepts the same search and paging parameters as offers. |
 | POST /api/offers/batch | Verified contributor with current policy acceptance. Accepts `items` containing UUID, category, kind, title, description, and optional price information. |
