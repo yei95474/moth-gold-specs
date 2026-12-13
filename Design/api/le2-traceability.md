@@ -1,26 +1,38 @@
-# LE2 Activity 4 traceability
+# LE2 Activity 4 verification
 
-The basis for this audit is the LE2 Secure Architecture PDF, Activity 4, the
-adopted `Analysis/business-logic-v1.1.md`, the `v1.0.0.sql` schema snapshot,
-and the `v1.0.1.sql` forward migration.
+Verified 13 December 2026, Manila time. Scope is the protected Vercel project
+`moth-gold-le2-hosted-test` and isolated Supabase project `moth-gold-le2-test`.
+No production promotion. The backend is Flask behind the H3 proxy. The protected
+build uses the contributor static page, a test-only, token-checked database
+adapter and temporary synthetic accounts. No test session keys are in this file.
 
-| Requirement | Implementation and verification | Remaining work |
-| --- | --- | --- |
-| Public discovery, policy reads | Health and guest offer discovery reach production Supabase through Nuxt and Flask. The policy endpoint filters for published, currently effective, unarchived rows. Production has zero such policy rows. | Publish team-approved database policy records before testing a populated policy response. |
-| Google sign-in and eligibility | Contributor authorization already checks active account, contributor role, and verified eligibility, using a temporary server-configured bearer mapping. | Google sign-in, approved pilot rule, and a controlled deployment test identity. |
-| Offer and request management | Batch create and list routes exist. Scoped offer/request read sync routes are allow-listed by Nuxt. | Live positive contributor tests, listing edit/close/renew lifecycle, optional photos, linked-offer replies and availability. |
-| Inbox, exchanges, reviews | The schema records conversations, messages, exchanges, two confirmations and reviews. | Feature endpoints, participant read scope, and atomic completion/cancellation for goods offers. |
-| Safety and platform operations | The schema records reports, moderation actions, blocks, role assignments, deletion requests and backups. | Feature endpoints and transactional side effects, delegated staff visibility, support ownership and retention decisions, and a test restore procedure. |
-| Scoped pull, count, and paging | Owner scope and `since` apply before both the exact count and page query. A live request without a bearer receives MG-401. Fixture tests exercise a signed contributor. | Signed production read tests, participant/join-based read scopes, and positive live tests for records outside the owner-scoped tables. |
-| Sync push | Production listing sync restricts offers to title/description edits or owner closure and requests to owner closure. The database checks account eligibility, ownership, listing state, parents, and version. A synthetic contributor verified both write routes through the live proxy. Older rows, orphans, and concurrent state conflicts are reported separately. | A normal contributor sign-in flow, participant-scoped write contracts, and other feature lifecycle operations. |
-| Admin full sync | The API checks the system-administrator role and currently returns pages for administrative tables. | Define and implement recovery access and pagination for other tables. Full sync remains outside the web proxy allow-list. |
+[Protected deployment](https://moth-gold-le2-hosted-test-ho9lb32fa-yei95474s-projects.vercel.app/contributor)
+with ID `dpl_65Vye2mhsnu7e3muDDNK1A5jftgZ`. The deployed application uses the
+migrations through v1.0.23. The preview-only adapters are separate from the
+normal service-role grants. Apply versioned SQL in numeric order.
 
-## Database and code drift
+| Business logic v1.1 | Observations |
+|---|---|
+| Identity and discovery | Protected URL requires Vercel access. Direct Flask health returned 403. Proxy health returned 200. Missing bearer returned 401. Google sign-in returned to the exact contributor callback and loaded offers on this deployment. Signed out and archived the temporary link. Role tests used eight synthetic sessions, all revoked. |
+| Offers and requests | Created both listings, linked an offer, rejected another reader, checked renewal by owner and denied a duplicate extension. Concurrent owner changes succeeded and repeated writes returned stored versions. Cross-owner writes returned 403. |
+| Conversations and reviews | A recipient saw the unread count and a repeatable read receipt. The sender could not mark read. An unrelated member got no messages. Concurrent confirmations produced one pending and one completed result. A race between two goods exchanges produced one winner and one cancellation. Confirmed services stayed discoverable. A completed exchange allowed a review. |
+| Moderation | Claim required before viewing a reported message. Removal hid the body. Block and suspension prevented continuation of pending exchanges. Reinstatement restored access without reviving cancelled exchanges. Dismissal and removal were audited. Removing an offer cancelled its pending exchange and removed it from search. |
+| Staff and deletion | Assigned a moderator and administrator, set the support owner, changed expiry, published policies and managed categories. Revoking a staff assignment denied the next privileged request. Separate web and Android source requests completed. Unassigned staff and skipped verification were rejected. Archived accounts lost access. These were API tests, not device tests. |
+| Recovery | Private Storage upload, retrieval, invalid input and non-owner denial passed. Run abbb0dc0-95cc-421b-bedf-05f964eb2637 restored a synthetic record and JPEG to a different listing. Compared the supplied fields and re-fetched image bytes. See the [recovery procedure](recovery.md). |
+| Sync | Paged all 23 tables in one system-admin request after replacing a 23-call implementation that returned 502. Denied full sync to a contributor. A mixed message batch accepted the valid command and reported the orphan. Repeat, changed-payload collision, since, paging, scope, 100 accepted for processing and 101 rejected all passed. |
+| Automated checks | 97 API tests (including four protected-preview checks) and 13 web tests passed. Nuxt type checking passed. The Python suite reported a gotrue dependency deprecation warning. |
 
-The production Flask role received column-level access for health and guest offer
-search during LT8. LE2 migration `v1.0.1.sql` adds the eight columns needed for
-policy reads. Neither migration introduces anonymous access or disables RLS.
-Production has `v1.0.2.sql` for listing version protection and
-`v1.0.3.sql` for the restricted update function. `v1.0.4.sql` records the
-column privileges used in the production rollout. The full baseline remains
-`v1.0.0.sql`.
+## Boundaries and decisions
+
+* Use the [API contract](README.md) for scoped routes and operation codes. Raw
+  credential writes remain with Auth. Photos go through a verified upload.
+  State changes use actions instead of accepting client-supplied role or status columns.
+* The preview used synthetic staff and retention dates. Pilot admission criteria,
+  named support owner, retention windows, purge rules and final policy copy
+  still require team decisions. Account deletion archives data. No timed purge
+  was enabled. Do not use test values as policy.
+* The recovery exercise tests application data and Storage. It does not prove
+  point-in-time recovery of a whole managed Supabase project. No production
+  backups or settings were changed.
+* A passing preview does not establish deployment of these changes in production,
+  publication to GitHub or email submission.
