@@ -40,19 +40,19 @@ The baseline PostgreSQL schema defines **23 tables** in the `public` schema, all
 - `POST /api/offers/batch` and `POST /api/requests/batch`: require contributor auth, active `account_status`, `account_role = 'contributor'`, `eligibility = 'verified'`, assigned `pilot_area_uuid`, and `policy_acceptance` of the latest published `terms` and `community_rules` policies. Validates client-generated UUIDs, active `category_uuid` values, and `setting` (`feature = 'marketplace'`, `name = 'listing_expiry_days'`), stamps `owner_uuid`, `pilot_area_uuid`, `created_by`, and `expires_at` server-side, and inserts idempotently (`on_conflict=uuid`).
 
 ### Authentication, Secrets, and Logging
-- **Temporary auth:** `require_contributor` reads `Authorization: Bearer <token>` and validates it using `hmac.compare_digest` against the JSON object in the `SESSION_TOKENS` environment variable mapping tokens to `account_uuid`. Google OAuth/Sign-In is **not** implemented yet.
+- **Authentication** uses Google via Supabase Auth. Production rejects temporary bearer fixtures. The server validates the session and resolves the Google identity to an existing marketplace credential. Sign-in alone does not establish eligibility. The Google provider was disabled during the production check on 13 December 2026.
 - **Database credentials:** `moth_gold/supabase_client.py` reads `SUPABASE_URL` and `SUPABASE_KEY` (`require_server_key=True` enforces a `service_role` JWT or `sb_secret_` key). Keys and tokens are server-side secrets and must never be sent to clients or logged.
 - **CORS:** Configured via `CORS_ORIGINS` on `/api/*` with `supports_credentials=False`.
 - **Logging:** Flask logs `DatabaseConfigurationError`, `DatabaseRequestError`, and unhandled exceptions. No application analytics, request-history table, or configured platform log retention exists in the API source.
 
-### Specified Features Not Yet Implemented in API/Web
-- Google Sign-In / OAuth flow
-- Account deletion submission endpoint (`account_deletion_request` writes), verification workflow, and automated deletion / backup expiration
-- Cookie preference persistence endpoint (`cookie_consent` table)
-- Listing photo uploads to Supabase Storage (`photo` table)
-- Request replies, private conversations/messages, exchange opening/confirmation/cancellation, and ratings/reviews
-- Safety reporting, moderation actions, and account blocking
-- Backup scheduling and recovery verification endpoints
+### Implemented scope and remaining limits
+
+The [API reference](../../api/README.md) describes scoped sync, replies, messages, exchanges, reviews, moderation, blocking, private photos, deletion processing and staff operations. See the [production evidence](../../api/le2-production.md) for the distinction between deployed routes and signed-in verification.
+
+- Public deletion requests use email. Authenticated deletion operations archive records. A retention date does not run an automatic purge.
+- Backup records track operator work. Scheduling, backup storage and restore verification require the [recovery procedure](../../api/recovery.md).
+- Cookie preferences remain browser-local. No server-side cookie consent table was added.
+- The private sync receipt table stores replay metadata including actor IDs, command fingerprints and results. Include it in retention and recovery review.
 
 ---
 
@@ -62,23 +62,24 @@ The baseline PostgreSQL schema defines **23 tables** in the `public` schema, all
 | --- | --- | --- | --- |
 | `localStorage` | `mg.cookie-notice.dismissed` | String `'true'` (legacy `mg.` prefix retained for compatibility) | Dismissing the one-time cookie notice OR saving preferences in Manage cookies (`saveCookieConsent`) |
 | `localStorage` | `mg.cookie-consent.v1` | JSON `{ necessary: true, functional: boolean, analytics: boolean, marketing: boolean, updatedAt: string }` | Saving preferences in Manage cookies (`saveCookieConsent`) |
+| `sessionStorage` | `sabai.contributor-auth` | Supabase session | Contributor sign-in |
+| `sessionStorage` | `sabai.contributor-auth-code-verifier` | PKCE verifier | Starting the Google redirect |
 
-- No HTTP cookies, `sessionStorage` keys, IndexedDB databases, service-worker caches, external font requests, analytics scripts, or authentication storage keys are used.
 
 ---
 
 ## 4. Third-Party Boundaries
 
-- **Supabase:** PostgreSQL + PostgREST over HTTPS used by `moth-gold-api`; planned Supabase Storage for listing photos (not yet exposed).
+- **Supabase:** PostgreSQL + PostgREST over HTTPS used by `moth-gold-api`; private listing-photos bucket for JPEG uploads and Supabase Auth for sessions.
 - **Vercel:** Specified hosting/deployment platform for `moth-gold-web` and `moth-gold-api`; infrastructure/security request logging behavior and retention require verification before launch.
-- **Google:** Specified future authentication provider (Google Sign-In); not currently connected in API or web.
+- **Google:** OAuth identity provider. The web client checks provider availability before redirecting.
 - **Visitor's email provider:** `/data-deletion` builds a `mailto:` link that opens in the visitor's own email client; the web app does not transmit the message.
 
 ---
 
 ## 5. Open Launch & Legal Decisions
 
-1. **Official production app URL** (`NUXT_PUBLIC_APP_URL`) — currently using placeholder `https://sabai.example`.
+1. **Production app URL** (`NUXT_PUBLIC_APP_URL`) — live deployment at `https://moth-gold-web.vercel.app`.
 2. **Monitored privacy/support email** (`NUXT_PUBLIC_CONTACT_EMAIL`) and named support/privacy owner responsible for verifying and processing deletion requests.
 3. **Retention periods** for accounts, messages, reports, backups, and deleted/archived records (`setting` / `account_deletion_request.retention_until`), plus backup purge behavior.
 4. **Hosting & database regions and log retention** for Vercel and Supabase.
