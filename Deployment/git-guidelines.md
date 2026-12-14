@@ -518,42 +518,49 @@ Follow these rules whenever you create release tags for a repository:
 - **`0X` stayed `01` and `Y` stayed `0`** across every tag: the history carries no approved new-major cycle and no production-deployment marker that would bump either. When a production deploy does happen, bump `Y` and reset `00Z` to `001` per the rules above.
 - Bucketing uses each commit's **committer date**.
 
-#### code-name-android — Android (ACN)
+#### moth-gold-android — Android (AMG)
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `AMG.01.0.001` | 2026-W46 | 2026-11-13 | `faa24d6` |
+| `AMG.01.0.002` | 2026-W50 | 2026-12-13\* | `2da49b1` |
 
-Next release: **`ACN.01.0.001`**.
+Next release: **`AMG.01.0.003`** (2026-W51, cut on or after Friday 2026-12-18 17:00).
 
-#### code-name-web — web front-end (WCN)
-
-| Tag | ISO week | Release date | Commit |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-Next release: **`WCN.01.0.001`**.
-
-#### code-name-api — back-end api (BCN)
+#### moth-gold-web — web front-end (WMG)
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `WMG.01.0.001` | 2026-W46 | 2026-11-13 | `d310b6a` |
+| `WMG.01.0.002` | 2026-W49 | 2026-12-05\* | `96a9b8d` |
+| `WMG.01.0.003` | 2026-W50 | 2026-12-13\* | `0d2ecbe` |
 
-Next release: **`BCN.01.0.001`**.
+Next release: **`WMG.01.0.004`** (2026-W51, cut on or after Friday 2026-12-18 17:00).
 
-#### code-name-specs — specifications (SCN)
+#### moth-gold-api — back-end api (BMG)
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `BMG.01.0.001` | 2026-W46 | 2026-11-13 | `b1cbead` |
+| `BMG.01.0.002` | 2026-W49 | 2026-12-05\* | `96a622d` |
+| `BMG.01.0.003` | 2026-W50 | 2026-12-13\* | `d320f6a` |
 
-Next release: **`SCN.01.0.001`**.
+Next release: **`BMG.01.0.004`** (2026-W51, cut on or after Friday 2026-12-18 17:00).
 
-Tags follow the same derivation rules above. Once the first weekly release is
+#### moth-gold-specs — specifications (SMG)
+
+| Tag | ISO week | Release date | Commit |
+| --- | --- | --- | --- |
+| `SMG.01.0.001` | 2026-W46 | 2026-11-13 | `32ecef8` |
+| `SMG.01.0.002` | 2026-W47 | 2026-11-20 | `91b6ac2` |
+| `SMG.01.0.003` | 2026-W49 | 2026-12-05\* | `0c8265b` |
+| `SMG.01.0.004` | 2026-W50 | 2026-12-13\* | `f45a5f1` |
+
+Next release: **`SMG.01.0.005`** (2026-W51, cut on or after Friday 2026-12-18 17:00).
+
+Tags follow the same derivation rules above. Once the next weekly release is
 cut, record it here in the same format.
 
 \* The release date is clamped forward from Friday because the last commit in
-that ISO week landed on a weekend. ISO 2026-W41 is still in progress on
-2026-10-05; its release tags, including the first release of a new
-code-name-app, should be cut after the Friday 2026-10-09 weekly cutoff.
+that ISO week landed on a weekend. ISO 2026-W51 is still in progress on
+2026-12-14; its release tags should be cut on or after Friday 2026-12-18 17:00.
